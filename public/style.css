@@ -29,6 +29,11 @@ header,.actions,.listen {
   flex-wrap: wrap;
 }
 
+.modes {
+  display: flex;
+  gap: 6px;
+}
+
 h1,h2,p {
   margin: 0;
 }
@@ -190,6 +195,23 @@ form input,select {
 
 #status {
   color: #e9bdaf;
+}
+
+#capture-hint {
+  margin-top: 8px;
+  font-size: .78rem;
+  color: #c3b7d2;
+}
+
+#capture-status {
+  color: #e9bdaf;
+  font-size: .82rem;
+}
+
+#capture-readout {
+  color: #c3b7d2;
+  font-size: .82rem;
+  margin-top: 6px;
 }
 
 @media(max-width:700px) {

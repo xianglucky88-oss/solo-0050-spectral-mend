@@ -1,10 +1,15 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>听纹修复</title><link rel="stylesheet" href="/style.css"><script type="module" src="/js/main.mjs"></script></head>
-<body><main><header><div><h1>听纹修复</h1><p id="source-info">打开录音查看频谱</p></div><div class="actions">
+<body><main><header><div><h1>听纹修复</h1><p id="source-info">打开录音查看频谱</p></div>
+<div class="modes" role="group" aria-label="工作台模式"><button id="mode-mend" aria-pressed="true">频谱修复</button><button id="mode-capture" aria-pressed="false">采集盒归位</button></div>
+<div class="actions">
 <label>导入 PCM WAV<input id="file" type="file" accept=".wav,audio/wav"></label><button id="demo">打开内置录音</button></div></header>
 <section class="work"><h2>频谱</h2><div class="spectrum"><span id="max-freq"></span><div class="layers"><canvas id="plot" width="900" height="290" aria-label="录音的时间频率图"></canvas><canvas id="mask" width="900" height="290" aria-label="拖动以填充选区范围"></canvas></div><div class="axis"><span>0 秒</span><span id="max-time"></span></div></div>
 <div class="listen"><div role="group" aria-label="对听信号"><button id="original" aria-pressed="true" disabled>原声</button><button id="result" aria-pressed="false" disabled>修复</button></div><audio controls preload="metadata"></audio><button id="export" disabled>导出 WAV</button></div></section>
-<section class="edit"><div><h2>频谱选区</h2><form><label>窗长<select name="size"><option>256</option><option selected>512</option><option>1024</option></select></label>
+<section class="edit" id="mend-panel"><div><h2>频谱选区</h2><form id="mend-form"><label>窗长<select name="size"><option>256</option><option selected>512</option><option>1024</option></select></label>
 <label>开始 / 秒<input name="start" type="number" step="any" required></label><label>结束 / 秒<input name="end" type="number" step="any" required></label><label>低频 / 赫兹<input name="low" type="number" step="any" required></label><label>高频 / 赫兹<input name="high" type="number" step="any" required></label><label>衰减 / dB<input name="db" type="number" step="any" value="18" required></label><button id="add" disabled>添加选区</button></form></div>
-<div class="render"><ul id="regions"></ul><button id="apply" class="primary" disabled>生成修复</button><p id="status" role="status"></p><p id="metrics"></p></div></section></main></body></html>
+<div class="render"><ul id="regions"></ul><button id="apply" class="primary" disabled>生成修复</button><p id="status" role="status"></p><p id="metrics"></p></div></section>
+<section class="edit" id="capture-panel" hidden><div><h2>采集盒归位</h2><form id="capture-form"><label>应录帧数<input name="expected" type="number" min="16" step="1" required></label><button id="deliver" class="primary" disabled>归位出件</button><button id="capture-demo" type="button">打开采集盒样例</button></form>
+<p id="capture-hint">左路节目、右路计数（0–15 循环，码值 = 计数 × 2000 − 15000，−32768 为缺读）。</p></div>
+<div class="render"><p id="capture-status" role="status"></p><p id="capture-readout"></p></div></section></main></body></html>

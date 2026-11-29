@@ -26,6 +26,26 @@
     {
       "workflow_id": "output",
       "command": "node --input-type=module -e 'import {inspect,repair} from \"./server/repair/session.mjs\"; import {demo} from \"./server/audio/demo.mjs\"; const sample=demo(); const a=repair({...sample,regions:[sample.region]}); const b=inspect(a); if(b.frames!==48000||a.metrics.length!==2||!a.metrics.every(c=>c.differenceRms>0))process.exit(1); console.log(a.metrics);'"
+    },
+    {
+      "workflow_id": "capture-open",
+      "command": "node --input-type=module -e 'import {openCapture} from \"./server/capture/session.mjs\"; import {demoCapture} from \"./server/capture/demo.mjs\"; const d=demoCapture(); const a=openCapture({wav:d.wav}); if(a.channels!==2||a.frames!==32000||a.counter.missing!==4||a.counter.invalid!==0)process.exit(1); console.log(a.counter.missing);'"
+    },
+    {
+      "workflow_id": "capture-deliver",
+      "command": "node --input-type=module -e 'import {deliver} from \"./server/capture/session.mjs\"; import {demoCapture} from \"./server/capture/demo.mjs\"; const d=demoCapture(); const a=deliver({wav:d.wav,expectedFrames:d.expectedFrames}); if(a.frames!==32000||a.channels!==1||a.rate!==16000||a.stats.dropped!==2||a.stats.duplicated!==2||a.stats.gaps!==1)process.exit(1); console.log(JSON.stringify(a.stats));'"
+    },
+    {
+      "workflow_id": "capture-conflict",
+      "command": "node --input-type=module -e 'import {deliver} from \"./server/capture/session.mjs\"; import {demoCapture} from \"./server/capture/demo.mjs\"; const d=demoCapture(); let m=\"\"; try{deliver({wav:d.wav,expectedFrames:d.expectedFrames+100})}catch(e){m=e.message} if(!m.includes(\"帧数冲突\"))process.exit(1); console.log(m);'"
+    },
+    {
+      "workflow_id": "capture-evidence",
+      "command": "node --input-type=module -e 'import {deliver} from \"./server/capture/session.mjs\"; import {encode} from \"./server/audio/encode.mjs\"; const N=8000,wav=encode({tracks:[new Float64Array(N),new Float64Array(N).fill(-1)],rate:16000,frames:N}).toString(\"base64\"); let m=\"\"; try{deliver({wav,expectedFrames:N})}catch(e){m=e.message} if(!m.includes(\"位置证据不足\"))process.exit(1); console.log(m);'"
+    },
+    {
+      "workflow_id": "capture-invalid",
+      "command": "node --input-type=module -e 'import {deliver} from \"./server/capture/session.mjs\"; import {demoCapture} from \"./server/capture/demo.mjs\"; import {decodeCapture} from \"./server/capture/decode.mjs\"; import {encode} from \"./server/audio/encode.mjs\"; const d=demoCapture(); const c=decodeCapture(d.wav); c.right[100]=12345; const wav=encode({tracks:[Float64Array.from(c.left,v=>v/32768),Float64Array.from(c.right,v=>v/32768)],rate:c.rate,frames:c.frames}).toString(\"base64\"); let m=\"\"; try{deliver({wav,expectedFrames:d.expectedFrames})}catch(e){m=e.message} if(!m.includes(\"计数无效\"))process.exit(1); console.log(m);'"
     }
   ]
 }
